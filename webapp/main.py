@@ -35,3 +35,22 @@ def generate(body: Body):
     """
     string = base64.b64encode(os.urandom(64))[:body.length].decode('utf-8')
     return {'token': string}
+
+
+# add pydantic model
+class TokenResponse(BaseModel):
+    token: str
+
+# Create a FastAPI endpoint that accepts a POST request with a JSON body containing a single field called "text" and returns a checksum of the text
+@app.post('/checksum', response_model=TokenResponse)
+def checksum(body: Body):
+    """
+    Generate a checksum of the text provided in the request body. Example POST request body:
+
+    {
+        "text": "Hello, World!"
+    }
+    """
+    import hashlib
+    checksum = hashlib.sha256(body.text.encode('utf-8')).hexdigest()
+    return TokenResponse(token=checksum)
